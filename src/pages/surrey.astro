@@ -33,8 +33,10 @@ const schema = {
       "email": "Boh@Visible-Ads.com",
       "address": {
         "@type": "PostalAddress",
+        "streetAddress": "1 Bucklands Wharf, Thames Side",
         "addressLocality": "Kingston upon Thames",
         "addressRegion": "Greater London",
+        "postalCode": "KT1 1TF",
         "addressCountry": "GB"
       },
       "areaServed": surreyTowns.map((n, i) => ({ "@type": i === 0 ? "AdministrativeArea" : "City", "name": n })),
