@@ -90,8 +90,8 @@ const structures = [
 
 const deliverables = [
   {
-    t: "Every account buying clicks to your website, named",
-    d: "Taken from the click id rather than a tracking tag, so it names the account even where nobody will own up to the spend. Networks are regularly wrong about this by a factor of three."
+    t: "The Google Ads accounts buying clicks to your website, named",
+    d: "Read from your own analytics, so we need no access to any franchisee's account. We name every account your analytics can resolve, and we size what it cannot, which is a finding in itself: it means either an advertiser nobody has linked, or click tracking that is losing data. On one network this named 14 separate accounts."
   },
   {
     t: "Your overlap, in postcodes and in pounds",
@@ -721,6 +721,16 @@ const schema = {
         ))}
       </div>
 
+      <div class="fr-callout">
+        <h4>What we need from you, and what we do not</h4>
+        <p>Read access to the brand's own analytics, and nothing else. No franchisee has to hand
+          over a login, nobody's account is touched, and nothing changes while we look. The click
+          that lands on your website carries the identity of the account that bought it, which is
+          why the whole network can be read from one place.</p>
+        <p>Where a network has no analytics on its site, tell us at the start. That is a finding
+          on its own, and we will say what can still be answered before you commit to anything.</p>
+      </div>
+
       <div class="fr-steps">
         {steps.map((s) => (
           <div class="fr-step">
@@ -786,7 +796,7 @@ const schema = {
     <div class="grid lg:grid-cols-[0.9fr_1.1fr] gap-10 lg:gap-14 items-start">
       <div>
         <h2 class="text-3xl sm:text-4xl font-heading font-bold text-white mb-5">Get your free network audit</h2>
-        <p class="text-lg text-slate-light mb-6 leading-relaxed">Tell us the brand and roughly how many locations advertise, and we will name every account buying clicks to your website, show where your locations overlap, and put a monthly figure on the duplication. You get the findings either way. A quote only follows if you ask for one.</p>
+        <p class="text-lg text-slate-light mb-6 leading-relaxed">Tell us the brand and roughly how many locations advertise, and we will name the Google Ads accounts buying clicks to your website, show where your locations overlap, and put a monthly figure on the duplication. You get the findings either way. A quote only follows if you ask for one.</p>
         <ul class="space-y-3 text-white mb-6">
           <li class="flex gap-3"><span class="shrink-0 text-success font-bold" aria-hidden="true">&#10003;</span><span>Free, and no tie-in.</span></li>
           <li class="flex gap-3"><span class="shrink-0 text-success font-bold" aria-hidden="true">&#10003;</span><span>First reply within 1 working day.</span></li>
