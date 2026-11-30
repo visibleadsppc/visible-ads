@@ -107,6 +107,20 @@ const deliverables = [
   }
 ];
 
+// Two definitional questions. They sit on the page as the "in plain terms" band and go into
+// the FAQPage schema with the six objections, so the phrases people search are answered in
+// words rather than only implied by the structure.
+const basics = [
+  {
+    q: "What is franchise PPC?",
+    a: "Franchise PPC is paid advertising bought for the whole network rather than one branch at a time. Every location still gets its own ads, its own area and its own budget. What changes is that the keywords, the territories and the way enquiries are counted are agreed once, centrally, so two franchisees are never paying for the same click."
+  },
+  {
+    q: "How is it different from every location running its own ads?",
+    a: "Google Ads for franchises is usually bought branch by branch, which puts two of your locations in the same auction and lets Google charge both of them more for it. Run as franchise Google PPC ads from one place, the brand searches are answered once, a new location opens with the network's history behind it, and head office can compare one territory with another on the same numbers."
+  }
+];
+
 const steps = [
   { n: "STEP 01", t: "Read the network", d: "Two to three weeks, ending in the four answers above." },
   { n: "STEP 02", t: "Agree the territories", d: "One area per location, settled with the owners rather than imposed on them." },
@@ -161,9 +175,10 @@ const schema = {
     },
     {
       "@type": "Service",
-      "name": "Franchise and multi-location Google Ads management",
-      "serviceType": "Google Ads account structure and management for franchise networks",
-      "description": "Google Ads restructuring and management for UK franchise networks and multi-location brands, so locations stop bidding against each other and the same budget buys new customers.",
+      "name": "Franchise PPC and multi-location Google Ads management",
+      "alternateName": ["Franchise PPC", "Franchise PPC ads", "Franchise Google PPC ads", "Google Ads for franchises"],
+      "serviceType": "Franchise PPC and Google Ads account structure and management for franchise networks",
+      "description": "Franchise PPC ads and Google Ads management for UK franchise networks and multi-location brands, so locations stop bidding against each other and the same budget buys new customers.",
       "url": canonical,
       "provider": { "@id": "https://visible-ads.com/#organization" },
       "areaServed": [
@@ -172,7 +187,7 @@ const schema = {
     },
     {
       "@type": "FAQPage",
-      "mainEntity": faqs.map((f) => ({
+      "mainEntity": [...basics, ...faqs].map((f) => ({
         "@type": "Question",
         "name": f.q,
         "acceptedAnswer": { "@type": "Answer", "text": f.a }
@@ -182,14 +197,14 @@ const schema = {
       "@type": "BreadcrumbList",
       "itemListElement": [
         { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://visible-ads.com/" },
-        { "@type": "ListItem", "position": 2, "name": "Franchise Google Ads", "item": canonical }
+        { "@type": "ListItem", "position": 2, "name": "Franchise PPC and Google Ads", "item": canonical }
       ]
     }
   ]
 };
 ---
 
-<Layout title="Franchise Google Ads Agency UK | Visible Ads" description="Franchise and multi-location Google Ads management. We stop your locations bidding against each other, so the same budget buys new customers. Free audit." canonical={canonical} schema={schema}>
+<Layout title="Franchise PPC &amp; Google Ads Agency UK | Visible Ads" description="Franchise PPC ads and Google Ads, managed as one network so your locations stop bidding against each other. Free franchise network audit." canonical={canonical} schema={schema}>
 
 <!-- Global, not scoped, because the token block has to land on a real ancestor rather than
      :root, which Astro would scope to a selector that never matches. Every selector below is
@@ -502,7 +517,7 @@ const schema = {
   <section class="fr-band fr-hero">
     <div class="fr-wrap">
       <nav class="fr-crumb" aria-label="Breadcrumb">
-        <a href="/">Home</a> &rsaquo; <span>Franchise Google Ads</span>
+        <a href="/">Home</a> &rsaquo; <span>Franchise PPC and Google Ads</span>
       </nav>
       <div class="fr-hero-grid">
         <div>
@@ -512,11 +527,13 @@ const schema = {
             <span class="fr-pill">Meta Business Partner</span>
             <span class="fr-pill">Amazon Ads Verified Partner</span>
           </div>
+          <div class="fr-eyebrow">Franchise PPC and multi-location Google Ads</div>
           <h1>Your franchisees should not be bidding against each other</h1>
           <p class="fr-hero-sub">Most networks are paying two or three times for the same customer
-            and calling it local marketing. We restructure the advertising so every location keeps
-            its own budget and its own territory, the brand searches are bought once, and the money
-            that was funding an internal bidding war goes back to buying new enquiries.</p>
+            and calling it local marketing. We run your franchise PPC ads as one network, so every
+            location keeps its own budget and its own territory, the brand searches are bought once,
+            and the money that was funding an internal bidding war goes back to buying new
+            enquiries.</p>
           <div class="fr-hero-cta">
             <a class="fr-btn fr-btn--primary" href="#network-audit">Get a free network audit</a>
             <a class="fr-btn fr-btn--ghost" href="#gains">See what changes</a>
@@ -581,6 +598,25 @@ const schema = {
       <span class="fr-chip">Trades and home services</span>
     </div>
   </div>
+
+  <!-- ======================= in plain terms ======================= -->
+  <section class="fr-band fr-band--tint" id="basics">
+    <div class="fr-wrap fr-wrap--tight">
+      <div class="fr-eyebrow">Franchise PPC explained</div>
+      <h2>What franchise PPC means, in plain terms</h2>
+      <p class="fr-lede">Two names for the same job. Whether you call it franchise PPC or franchise
+        Google Ads, the first question is the same: how much of the network's budget is going on
+        searchers another one of your locations has already paid for?</p>
+      <div class="fr-grid fr-grid--2">
+        {basics.map((b) => (
+          <div class="fr-card">
+            <h3>{b.q}</h3>
+            <p>{b.a}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
 
   <!-- ======================= what changes ======================= -->
   <section class="fr-band" id="gains">
@@ -698,7 +734,8 @@ const schema = {
         <h4>We will also tell you when not to rebuild</h4>
         <p>Every restructure resets what the bidding has learned, so it has to be worth more than
           it costs. If the duplication in your network is small, we will say so and leave it alone.
-          That is a cheaper answer than the one most agencies give.</p>
+          That is a cheaper answer than the one most agencies give, and it is
+          the question to put to any franchise PPC agency you speak to.</p>
       </div>
     </div>
   </section>
@@ -798,7 +835,7 @@ const schema = {
     <div class="grid lg:grid-cols-[0.9fr_1.1fr] gap-10 lg:gap-14 items-start">
       <div>
         <h2 class="text-3xl sm:text-4xl font-heading font-bold text-white mb-5">Get your free network audit</h2>
-        <p class="text-lg text-slate-light mb-6 leading-relaxed">Tell us the brand and roughly how many locations advertise, and we will name the Google Ads accounts buying clicks to your website, show where your locations overlap, and put a monthly figure on the duplication. You get the findings either way. A quote only follows if you ask for one.</p>
+        <p class="text-lg text-slate-light mb-6 leading-relaxed">This is where PPC for franchises starts: with what the network is already buying. Tell us the brand and roughly how many locations advertise, and we will name the Google Ads accounts buying clicks to your website, show where your locations overlap, and put a monthly figure on the duplication. You get the findings either way. A quote only follows if you ask for one.</p>
         <ul class="space-y-3 text-white mb-6">
           <li class="flex gap-3"><span class="shrink-0 text-success font-bold" aria-hidden="true">&#10003;</span><span>Free, and no tie-in.</span></li>
           <li class="flex gap-3"><span class="shrink-0 text-success font-bold" aria-hidden="true">&#10003;</span><span>First reply within 1 working day.</span></li>
