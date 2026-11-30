@@ -1,0 +1,876 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Turnstile from '../components/Turnstile.astro';
+
+const canonical = "https://visible-ads.com/franchise-google-ads/";
+
+// The six outcomes. The label is the gain, the heading is the mechanism in plain words, so a
+// reader skimming only the labels still gets the argument.
+const gains = [
+  {
+    gain: "Cheaper clicks",
+    t: "You stop raising your own prices",
+    d: "Two franchisees in one auction push up what both of them pay. Take them out of each other's way and the cost per click falls across the network without a single keyword changing."
+  },
+  {
+    gain: "More enquiries, same spend",
+    t: "Brand searches bought once",
+    d: "People typing your name have already decided. Bought once, centrally, they are the cheapest enquiries in the account. The budget that was duplicating them goes to people who have never heard of you."
+  },
+  {
+    gain: "Faster launches",
+    t: "A new location opens with the network's history",
+    d: "In one shared account, the bidding already knows what a good enquiry looks like. A new branch inherits that instead of spending its first two months learning it from scratch."
+  },
+  {
+    gain: "Franchisee buy-in",
+    t: "Every location judged on its own figures",
+    d: "Own campaigns, own daily budget, own territory, own cost per enquiry. Nothing is pooled and no location can spend another's money, which is the thing owners actually want to hear before they sign up."
+  },
+  {
+    gain: "A protected asset",
+    t: "The data stays with the brand",
+    d: "Enquiry history, audiences and everything the bidding has learned belong to the network, not to whoever holds the login. A franchisee leaving no longer takes the territory's performance with them."
+  },
+  {
+    gain: "Honest reporting",
+    t: "One number, comparable everywhere",
+    d: "Enquiries counted the same way in every location, so a figure from one means the same as a figure from another. Head office can see which territories are working and which need help, rather than arguing about it."
+  }
+];
+
+// The four leaks. Each is something we have actually found in a live network, which is why
+// none of them is phrased as a general risk.
+const leaks = [
+  {
+    t: "The network bids against itself",
+    d: "Overlapping areas, the same keywords, one website. Google charges each franchisee more because the other one is in the auction, and the network gains no customer it did not already have."
+  },
+  {
+    t: "Territories overlap on the map, not in the settings",
+    d: "In one network we audited, a single showroom's campaign was eligible in 15 of the 24 postcodes the next franchisee had paid to own. Nobody had seen it, because no single account shows it."
+  },
+  {
+    t: "Leads that never reach the bidding",
+    d: "Enquiries blocked by ad blockers and privacy settings still reach the branch, but never reach Google, so the bidding never learns from them. Closing that gap usually buys more enquiries than any budget increase."
+  },
+  {
+    t: "Results counted twice, or not at all",
+    d: "Duplicate call actions make every call worth double. Phone clicks logged as secondary count for nothing. Either way the bidding is being trained on fiction, and no structure survives that."
+  }
+];
+
+const structures = [
+  {
+    name: "One account, a campaign per location",
+    suits: "Company-owned branches, or a network where head office funds the advertising.",
+    gain: "Cheapest clicks and the fastest launches, because every location's data feeds one bidding engine. Nobody can bid against anybody.",
+    cost: "Head office owns the invoice.",
+    costRest: " A franchisee wanting to spend more than their share has nowhere to put it.",
+    good: false
+  },
+  {
+    name: "An account per franchisee, one manager account above",
+    suits: "Independent owners who fund and want to control their own advertising.",
+    gain: "Each owner keeps their own billing and data, and head office still reports across the whole network from one place.",
+    cost: "Overlap becomes a governance job.",
+    costRest: " Territories and brand terms have to be agreed and policed rather than configured.",
+    good: false
+  },
+  {
+    name: "One central account, a campaign set per location",
+    suits: "Most networks over roughly ten locations, in our experience.",
+    gain: "Both halves.",
+    gainRest: " The brand auction is answered once and the shared groundwork is built once, while each location keeps its own budget, territory, wording and figures.",
+    cost: "",
+    costRest: "Head office has to own the container, and each location has to accept being judged on its own numbers.",
+    good: true
+  }
+];
+
+const deliverables = [
+  {
+    t: "Every account buying clicks to your website, named",
+    d: "Taken from the click id rather than a tracking tag, so it names the account even where nobody will own up to the spend. Networks are regularly wrong about this by a factor of three."
+  },
+  {
+    t: "Your overlap, in postcodes and in pounds",
+    d: "Where two locations are chasing the same searcher, and what that duplication is costing the network every month. Usually the biggest number in the audit."
+  },
+  {
+    t: "How much you are paying for customers you already had",
+    d: "Brand against non-brand across the whole network, and how much of the brand spend is being bought more than once."
+  },
+  {
+    t: "Whether your enquiry numbers can be trusted",
+    d: "What each conversion action really counts, what is double counted, and what is being lost before it reaches Google. This is the check that changes the other three."
+  }
+];
+
+const steps = [
+  { n: "STEP 01", t: "Read the network", d: "Two to three weeks, ending in the four answers above." },
+  { n: "STEP 02", t: "Agree the territories", d: "One area per location, settled with the owners rather than imposed on them." },
+  { n: "STEP 03", t: "Prove it on one location", d: "Fully built and working, with that owner watching, before anything rolls out." },
+  { n: "STEP 04", t: "Roll out and report", d: "Location by location, with one network view and every change logged." }
+];
+
+// The six objections franchisees actually raise. Answers are plain text for the FAQPage
+// schema, so each one is written to read correctly without the paragraph breaks.
+const faqs = [
+  {
+    q: "Will our budget be pooled with other locations?",
+    a: "No. Each location has its own campaigns and each campaign has its own daily budget that no other campaign can draw on. If one location goes quiet, that money is not spent, and it does not move to somebody else. Google does allow the arrangement owners are afraid of, which is why the question comes up: a shared budget lets several campaigns draw from one pot and the fastest spender takes the most. We do not use them in a network, and it can be shown on screen at any time."
+  },
+  {
+    q: "Could our ads show in a neighbouring location's area?",
+    a: "Not once the territories are drawn properly. One district belongs to one location, so the campaigns are never chasing the same searcher and one location's budget cannot be spent in another's area. A district sitting between two locations where only one is advertising belongs to nobody, and we will add it to the one that can serve it."
+  },
+  {
+    q: "Do we lose control of what our ads say?",
+    a: "The opposite. There is one brand-approved template, and on top of it the lines that are only true at your location: parking, opening hours, what is actually on display. We will send a sheet of every headline, description and image that can appear, and if a word is not on that sheet it cannot appear in your ads. Google offers to write its own headlines by reading the website, and we switch that off, so nothing serves that the brand has not approved."
+  },
+  {
+    q: "Who owns the account and the data?",
+    a: "The brand, with head office holding the only administrator login. We work in it as named users, so every change is recorded against a name with the date and both the old and new value, and any location can ask for its own list at any time. Where a franchisee owns the account instead, the enquiry history and the bidding maturity leave with them, and the next owner starts from zero in that territory. Agreeing this up front is the cheapest decision in the whole subject."
+  },
+  {
+    q: "Will the budget keep going up?",
+    a: "Only where it will buy more of the same enquiries, and only with the figures in front of you. The one trigger is Google reporting that searches you wanted were missed because the day's budget had run out, while an enquiry already costs what you want it to. Nothing changes until the location agrees, a budget comes back down as easily as it went up, and no is a complete answer. Where more money is not the answer, we say what is instead: widening the searches you bid on, or letting Performance Max find demand beyond the terms you already target."
+  },
+  {
+    q: "How long before we see a difference?",
+    a: "The duplication stops the week the territories change, so cheaper clicks show up almost immediately. Enquiry volume takes longer: we look at search terms and cost per enquiry from the first week, and we would not judge a location's rebuild on less than six to eight weeks of data. On the kitchen retail account above, the move from six enquiries a month to over a hundred took four months."
+  }
+];
+
+const schema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "ProfessionalService",
+      "@id": "https://visible-ads.com/#organization",
+      "name": "Visible Ads",
+      "url": "https://visible-ads.com/",
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Kingston-Upon-Thames",
+        "addressCountry": "GB"
+      }
+    },
+    {
+      "@type": "Service",
+      "name": "Franchise and multi-location Google Ads management",
+      "serviceType": "Google Ads account structure and management for franchise networks",
+      "description": "Google Ads restructuring and management for UK franchise networks and multi-location brands, so locations stop bidding against each other and the same budget buys new customers.",
+      "url": canonical,
+      "provider": { "@id": "https://visible-ads.com/#organization" },
+      "areaServed": [
+        { "@type": "Country", "name": "United Kingdom" }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": faqs.map((f) => ({
+        "@type": "Question",
+        "name": f.q,
+        "acceptedAnswer": { "@type": "Answer", "text": f.a }
+      }))
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://visible-ads.com/" },
+        { "@type": "ListItem", "position": 2, "name": "Franchise Google Ads", "item": canonical }
+      ]
+    }
+  ]
+};
+---
+
+<Layout title="Franchise Google Ads Agency UK | Visible Ads" description="Franchise and multi-location Google Ads management. We stop your locations bidding against each other, so the same budget buys new customers. Free audit." canonical={canonical} schema={schema}>
+
+<!-- Global, not scoped, because the token block has to land on a real ancestor rather than
+     :root, which Astro would scope to a selector that never matches. Every selector below is
+     prefixed with .fr-page so nothing leaks into Nav, Footer or any other page. -->
+<style is:global>
+.fr-page {
+  --fr-navy: #0A1628;
+  --fr-navy-light: #132038;
+  --fr-electric: #2563EB;
+  --fr-electric-dark: #1D4ED8;
+  --fr-electric-light: #3B82F6;
+  --fr-sky-light: #DBEAFE;
+  --fr-slate: #64748B;
+  --fr-slate-dark: #475569;
+  --fr-slate-light: #94A3B8;
+  --fr-cta: #EA4335;
+  --fr-cta-dark: #D33426;
+  --fr-success: #10B981;
+  --fr-amber: #F59E0B;
+  --fr-white: #FFFFFF;
+  --fr-gray-50: #F8FAFC;
+  --fr-gray-200: #E2E8F0;
+  --fr-ink: #374151;
+  --fr-wrap: 1120px;
+}
+
+.fr-page .fr-band { width: 100%; }
+.fr-page .fr-band--navy { background: var(--fr-navy); }
+.fr-page .fr-band--tint { background: var(--fr-gray-50); }
+.fr-page .fr-wrap {
+  max-width: var(--fr-wrap);
+  margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 72px;
+}
+.fr-page .fr-wrap--tight { padding-block: 46px; }
+
+.fr-page .fr-eyebrow {
+  font-family: var(--font-heading);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--fr-electric-dark);
+  margin-bottom: 14px;
+}
+.fr-page .fr-band--navy .fr-eyebrow { color: var(--fr-electric-light); }
+.fr-page h1, .fr-page h2, .fr-page h3, .fr-page h4 {
+  font-family: var(--font-heading);
+  color: var(--fr-navy);
+  margin: 0;
+  text-wrap: balance;
+  line-height: 1.15;
+}
+.fr-page h2 { font-size: clamp(1.7rem, 3.4vw, 2.3rem); font-weight: 800; }
+.fr-page .fr-band--navy h2,
+.fr-page .fr-band--navy h3,
+.fr-page .fr-band--navy h4 { color: var(--fr-white); }
+.fr-page p { margin: 0; }
+.fr-page .fr-lede { font-size: 1.08rem; color: var(--fr-slate-dark); max-width: 62ch; margin-top: 16px; }
+.fr-page .fr-band--navy .fr-lede { color: #CBD5E1; }
+
+/* ---------- buttons ---------- */
+.fr-page .fr-btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--font-heading); font-weight: 700; font-size: 0.95rem;
+  padding: 13px 22px; border-radius: 10px; text-decoration: none;
+  border: 2px solid transparent; cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+.fr-page .fr-btn--primary { background: var(--fr-cta); color: var(--fr-white); }
+.fr-page .fr-btn--primary:hover { background: var(--fr-cta-dark); }
+.fr-page .fr-btn--ghost { background: transparent; color: var(--fr-white); border-color: rgba(255,255,255,0.28); }
+.fr-page .fr-btn--ghost:hover { border-color: var(--fr-white); }
+
+/* ---------- hero ---------- */
+.fr-page .fr-hero {
+  background: linear-gradient(170deg, var(--fr-navy) 0%, #0D1B32 55%, var(--fr-navy-light) 100%);
+  position: relative; overflow: hidden;
+}
+.fr-page .fr-hero::after {
+  content: ""; position: absolute; inset: 0;
+  background-image: radial-gradient(circle, rgba(59,130,246,0.14) 1px, transparent 1px);
+  background-size: 26px 26px; pointer-events: none;
+}
+.fr-page .fr-hero .fr-wrap { position: relative; z-index: 1; padding-block: 48px 84px; }
+.fr-page .fr-hero-grid {
+  display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 56px; align-items: start;
+}
+.fr-page .fr-crumb { font-size: 0.85rem; color: var(--fr-slate-light); margin-bottom: 28px; }
+.fr-page .fr-crumb a { color: var(--fr-slate-light); text-decoration: none; }
+.fr-page .fr-crumb a:hover { color: var(--fr-white); text-decoration: underline; }
+.fr-page .fr-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 26px; }
+.fr-page .fr-pill {
+  font-size: 0.74rem; font-weight: 600; letter-spacing: 0.04em;
+  color: var(--fr-sky-light); background: rgba(37,99,235,0.18);
+  border: 1px solid rgba(96,165,250,0.32);
+  padding: 6px 12px; border-radius: 999px;
+}
+.fr-page .fr-hero h1 {
+  color: var(--fr-white); font-size: clamp(2.05rem, 4.5vw, 3rem);
+  font-weight: 800; letter-spacing: -0.025em;
+}
+.fr-page .fr-hero-sub { color: #CBD5E1; font-size: 1.06rem; margin-top: 22px; max-width: 54ch; }
+.fr-page .fr-hero-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+/* Grid, not flex-wrap: in the narrower hero column the third stat dropped to a row of its
+   own and left the rule looking unfinished. */
+.fr-page .fr-hero-stats {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px 26px; margin-top: 44px;
+  padding-top: 30px; border-top: 1px solid rgba(255,255,255,0.12);
+}
+.fr-page .fr-stat-fig {
+  font-family: var(--font-heading); font-weight: 800; font-size: 1.9rem;
+  color: var(--fr-white); line-height: 1; font-variant-numeric: tabular-nums;
+}
+.fr-page .fr-stat-fig em { font-style: normal; color: var(--fr-success); }
+.fr-page .fr-stat-cap { font-size: 0.82rem; color: var(--fr-slate-light); margin-top: 7px; max-width: 21ch; }
+
+/* ---------- before / after ---------- */
+.fr-page .fr-ba {
+  background: rgba(255,255,255,0.045);
+  border: 1px solid rgba(148,163,184,0.26);
+  border-radius: 16px; padding: 22px;
+}
+.fr-page .fr-ba-label {
+  font-family: var(--font-heading); font-size: 0.68rem; font-weight: 700;
+  letter-spacing: 0.13em; text-transform: uppercase; color: var(--fr-electric-light);
+}
+.fr-page .fr-ba-title {
+  color: var(--fr-white); font-family: var(--font-heading);
+  font-weight: 700; font-size: 1.05rem; margin-top: 8px;
+}
+.fr-page .fr-ba-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 20px; }
+.fr-page .fr-ba-col h4 {
+  font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase;
+  padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid rgba(148,163,184,0.25);
+}
+.fr-page .fr-ba-col--now h4 { color: #FCA5A5; }
+.fr-page .fr-ba-col--after h4 { color: #6EE7B7; }
+.fr-page .fr-ba-list {
+  list-style: none; margin: 0; padding: 0; display: grid; gap: 11px;
+  font-size: 0.84rem; color: #CBD5E1;
+}
+.fr-page .fr-ba-list li { display: grid; grid-template-columns: 15px 1fr; gap: 8px; align-items: start; }
+.fr-page .fr-ba-mark { font-weight: 800; line-height: 1.5; }
+.fr-page .fr-ba-col--now .fr-ba-mark { color: #F87171; }
+.fr-page .fr-ba-col--after .fr-ba-mark { color: var(--fr-success); }
+.fr-page .fr-ba-foot {
+  margin-top: 20px; padding-top: 15px; border-top: 1px solid rgba(148,163,184,0.2);
+  font-size: 0.76rem; color: var(--fr-slate-light);
+}
+
+/* ---------- industry strip ---------- */
+.fr-page .fr-strip .fr-wrap {
+  display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; padding-block: 26px;
+}
+.fr-page .fr-strip-label { font-size: 0.8rem; font-weight: 600; color: var(--fr-slate); letter-spacing: 0.02em; }
+.fr-page .fr-chip {
+  font-family: var(--font-heading); font-size: 0.82rem; font-weight: 600; color: var(--fr-navy);
+  background: var(--fr-white); border: 1px solid var(--fr-gray-200);
+  border-radius: 999px; padding: 7px 15px;
+}
+
+/* ---------- grids and cards ---------- */
+.fr-page .fr-grid { display: grid; gap: 20px; margin-top: 40px; }
+.fr-page .fr-grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.fr-page .fr-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.fr-page .fr-card {
+  background: var(--fr-white); border: 1px solid var(--fr-gray-200); border-radius: 14px;
+  padding: 24px; display: flex; flex-direction: column; gap: 10px;
+}
+.fr-page .fr-card h3 { font-size: 1.05rem; font-weight: 700; }
+.fr-page .fr-card p { font-size: 0.94rem; color: var(--fr-slate-dark); }
+.fr-page .fr-card--win { border-top: 3px solid var(--fr-success); }
+.fr-page .fr-win-gain {
+  font-family: var(--font-heading); font-size: 0.74rem; font-weight: 700;
+  letter-spacing: 0.1em; text-transform: uppercase; color: #047857;
+}
+.fr-page .fr-card-num {
+  font-family: var(--font-heading); font-weight: 800; font-size: 0.8rem;
+  color: var(--fr-cta); letter-spacing: 0.08em;
+}
+
+/* ---------- proof ---------- */
+.fr-page .fr-proof { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 48px; align-items: center; }
+.fr-page .fr-proof-figs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 30px; }
+.fr-page .fr-proof-fig { border-left: 3px solid var(--fr-success); padding-left: 18px; }
+.fr-page .fr-proof-n {
+  font-family: var(--font-heading); font-weight: 800; font-size: 2.1rem;
+  color: var(--fr-white); line-height: 1.05; font-variant-numeric: tabular-nums;
+}
+.fr-page .fr-proof-c { font-size: 0.85rem; color: #CBD5E1; margin-top: 8px; }
+.fr-page .fr-quote-card {
+  background: rgba(255,255,255,0.05); border: 1px solid rgba(148,163,184,0.26);
+  border-radius: 16px; padding: 26px;
+}
+.fr-page .fr-quote-card h3 { font-size: 1.05rem; }
+.fr-page .fr-quote-card p { color: #CBD5E1; font-size: 0.93rem; margin-top: 12px; }
+.fr-page .fr-quote-meta {
+  margin-top: 18px; padding-top: 16px; border-top: 1px solid rgba(148,163,184,0.22);
+  font-size: 0.8rem; color: var(--fr-slate-light);
+}
+
+/* ---------- table ---------- */
+.fr-page .fr-table-wrap {
+  overflow-x: auto; margin-top: 36px; border: 1px solid var(--fr-gray-200);
+  border-radius: 14px; background: var(--fr-white);
+}
+.fr-page .fr-table { width: 100%; min-width: 660px; border-collapse: collapse; font-size: 0.92rem; }
+.fr-page .fr-table th, .fr-page .fr-table td {
+  text-align: left; padding: 15px 18px; vertical-align: top; border-top: 1px solid var(--fr-gray-200);
+}
+.fr-page .fr-table thead th {
+  background: var(--fr-navy); color: var(--fr-white); border-top: 0;
+  font-family: var(--font-heading); font-size: 0.86rem; font-weight: 700;
+}
+.fr-page .fr-table tbody th {
+  color: var(--fr-navy); font-family: var(--font-heading);
+  font-weight: 700; font-size: 0.95rem; width: 26%;
+}
+.fr-page .fr-table td { color: var(--fr-slate-dark); }
+.fr-page .fr-verdict { font-weight: 600; }
+.fr-page .fr-verdict--good { color: #047857; }
+.fr-page .fr-verdict--warn { color: #B45309; }
+
+/* ---------- callout ---------- */
+.fr-page .fr-callout {
+  margin-top: 32px; background: var(--fr-white); border: 1px solid var(--fr-gray-200);
+  border-left: 4px solid var(--fr-amber); border-radius: 12px; padding: 22px 24px;
+}
+.fr-page .fr-callout h4 { font-size: 1rem; margin-bottom: 8px; }
+.fr-page .fr-callout p { font-size: 0.94rem; color: var(--fr-slate-dark); }
+
+/* ---------- deliverables ---------- */
+.fr-page .fr-deliver { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 40px; margin-top: 36px; }
+.fr-page .fr-deliver-item { display: grid; grid-template-columns: 26px 1fr; gap: 14px; }
+.fr-page .fr-deliver-mark {
+  width: 24px; height: 24px; border-radius: 50%; background: var(--fr-success);
+  color: var(--fr-white); display: grid; place-items: center;
+  font-size: 0.8rem; font-weight: 800; margin-top: 3px;
+}
+.fr-page .fr-deliver-item h3 { font-size: 1rem; }
+.fr-page .fr-deliver-item p { font-size: 0.93rem; color: var(--fr-slate-dark); margin-top: 5px; }
+
+/* ---------- steps ---------- */
+.fr-page .fr-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; margin-top: 40px; }
+.fr-page .fr-step { border-top: 2px solid var(--fr-gray-200); padding-top: 16px; }
+.fr-page .fr-step-n { font-family: var(--font-heading); font-weight: 800; font-size: 0.78rem; color: var(--fr-electric); letter-spacing: 0.1em; }
+.fr-page .fr-step h3 { font-size: 1rem; margin-top: 8px; }
+.fr-page .fr-step p { font-size: 0.9rem; color: var(--fr-slate-dark); margin-top: 7px; }
+
+/* ---------- numbers ---------- */
+.fr-page .fr-figs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; margin-top: 34px; }
+.fr-page .fr-fig { border-left: 3px solid var(--fr-electric-light); padding-left: 18px; }
+.fr-page .fr-fig-n {
+  font-family: var(--font-heading); font-weight: 800; font-size: 2.2rem;
+  color: var(--fr-white); line-height: 1; font-variant-numeric: tabular-nums;
+}
+.fr-page .fr-fig-c { font-size: 0.85rem; color: #CBD5E1; margin-top: 10px; }
+
+/* ---------- faq ---------- */
+.fr-page .fr-faq { margin-top: 36px; border-top: 1px solid var(--fr-gray-200); }
+.fr-page .fr-faq details { border-bottom: 1px solid var(--fr-gray-200); }
+.fr-page .fr-faq summary {
+  cursor: pointer; padding: 19px 44px 19px 0; position: relative; list-style: none;
+  font-family: var(--font-heading); font-weight: 700; font-size: 1rem; color: var(--fr-navy);
+}
+.fr-page .fr-faq summary::-webkit-details-marker { display: none; }
+.fr-page .fr-faq summary::after {
+  content: "+"; position: absolute; right: 8px; top: 16px;
+  font-size: 1.4rem; font-weight: 500; color: var(--fr-electric); line-height: 1;
+}
+.fr-page .fr-faq details[open] summary::after { content: "\2212"; }
+.fr-page .fr-faq .fr-answer { padding: 0 8px 22px 0; display: grid; gap: 11px; }
+.fr-page .fr-faq .fr-answer p { font-size: 0.96rem; color: var(--fr-slate-dark); max-width: 74ch; }
+.fr-page .fr-faq summary:focus-visible { outline: 2px solid var(--fr-electric); outline-offset: 3px; border-radius: 4px; }
+
+@media (max-width: 900px) {
+  .fr-page .fr-hero-grid,
+  .fr-page .fr-proof { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+  .fr-page .fr-figs,
+  .fr-page .fr-steps,
+  .fr-page .fr-grid--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fr-page .fr-wrap { padding-block: 56px; }
+  .fr-page .fr-hero .fr-wrap { padding-block: 40px 64px; }
+}
+@media (max-width: 600px) {
+  .fr-page .fr-grid--2,
+  .fr-page .fr-grid--3,
+  .fr-page .fr-figs,
+  .fr-page .fr-steps,
+  .fr-page .fr-deliver,
+  .fr-page .fr-ba-cols,
+  .fr-page .fr-proof-figs { grid-template-columns: minmax(0, 1fr); }
+  .fr-page .fr-hero-stats { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  .fr-page .fr-stat-cap { max-width: none; }
+  .fr-page .fr-wrap { padding-block: 46px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fr-page * { animation: none !important; transition: none !important; }
+}
+</style>
+
+<div class="fr-page">
+
+  <!-- ======================= hero ======================= -->
+  <section class="fr-band fr-hero">
+    <div class="fr-wrap">
+      <nav class="fr-crumb" aria-label="Breadcrumb">
+        <a href="/">Home</a> &rsaquo; <span>Franchise Google Ads</span>
+      </nav>
+      <div class="fr-hero-grid">
+        <div>
+          <div class="fr-badges">
+            <span class="fr-pill">Google Partner</span>
+            <span class="fr-pill">Microsoft Advertising Partner</span>
+            <span class="fr-pill">Meta Business Partner</span>
+            <span class="fr-pill">Amazon Ads Verified Partner</span>
+          </div>
+          <h1>Your franchisees should not be bidding against each other</h1>
+          <p class="fr-hero-sub">Most networks are paying two or three times for the same customer
+            and calling it local marketing. We restructure the advertising so every location keeps
+            its own budget and its own territory, the brand searches are bought once, and the money
+            that was funding an internal bidding war goes back to buying new enquiries.</p>
+          <div class="fr-hero-cta">
+            <a class="fr-btn fr-btn--primary" href="#network-audit">Get a free network audit</a>
+            <a class="fr-btn fr-btn--ghost" href="#gains">See what changes</a>
+          </div>
+          <div class="fr-hero-stats">
+            <div>
+              <div class="fr-stat-fig">6 to <em>107</em></div>
+              <div class="fr-stat-cap">Monthly enquiries after we rebuilt a kitchen retail account</div>
+            </div>
+            <div>
+              <div class="fr-stat-fig"><em>75%</em></div>
+              <div class="fr-stat-cap">Lower cost per enquiry on the same account</div>
+            </div>
+            <div>
+              <div class="fr-stat-fig">&pound;3M</div>
+              <div class="fr-stat-cap">Annual ad spend under our management</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="fr-ba">
+          <div class="fr-ba-label">What a network rebuild changes</div>
+          <div class="fr-ba-title">The same budget, pointed at new customers</div>
+          <div class="fr-ba-cols">
+            <div class="fr-ba-col fr-ba-col--now">
+              <h4>Most networks today</h4>
+              <ul class="fr-ba-list">
+                <li><span class="fr-ba-mark" aria-hidden="true">&times;</span><span>Up to 14 separate accounts buying clicks to one website</span></li>
+                <li><span class="fr-ba-mark" aria-hidden="true">&times;</span><span>Several locations paying for the same brand search</span></li>
+                <li><span class="fr-ba-mark" aria-hidden="true">&times;</span><span>Neighbouring territories overlapping by dozens of postcodes</span></li>
+                <li><span class="fr-ba-mark" aria-hidden="true">&times;</span><span>Enquiry data owned by whoever happens to hold the account</span></li>
+                <li><span class="fr-ba-mark" aria-hidden="true">&times;</span><span>No way to compare one location with another</span></li>
+              </ul>
+            </div>
+            <div class="fr-ba-col fr-ba-col--after">
+              <h4>After the rebuild</h4>
+              <ul class="fr-ba-list">
+                <li><span class="fr-ba-mark" aria-hidden="true">&check;</span><span>One account the brand owns, campaigns per location</span></li>
+                <li><span class="fr-ba-mark" aria-hidden="true">&check;</span><span>Brand searches answered once, at the cheapest price in the account</span></li>
+                <li><span class="fr-ba-mark" aria-hidden="true">&check;</span><span>One territory per location, nobody bidding on the neighbour</span></li>
+                <li><span class="fr-ba-mark" aria-hidden="true">&check;</span><span>Every enquiry and audience stays a brand asset</span></li>
+                <li><span class="fr-ba-mark" aria-hidden="true">&check;</span><span>One number that means the same thing in every location</span></li>
+              </ul>
+            </div>
+          </div>
+          <div class="fr-ba-foot">The 14 accounts is a real figure, read live from one UK
+            network's own analytics over thirty days.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= industry strip ======================= -->
+  <div class="fr-band fr-band--tint fr-strip">
+    <div class="fr-wrap">
+      <span class="fr-strip-label">Built for UK networks in</span>
+      <span class="fr-chip">Kitchens and home improvement</span>
+      <span class="fr-chip">Clinics and healthcare</span>
+      <span class="fr-chip">Lettings and property</span>
+      <span class="fr-chip">Automotive</span>
+      <span class="fr-chip">Food and drink</span>
+      <span class="fr-chip">Trades and home services</span>
+    </div>
+  </div>
+
+  <!-- ======================= what changes ======================= -->
+  <section class="fr-band" id="gains">
+    <div class="fr-wrap">
+      <div class="fr-eyebrow">What your network gets</div>
+      <h2>Six things that change, and what each one is worth</h2>
+      <p class="fr-lede">Not one of these needs extra budget. It is the same money buying
+        customers who have not bought from you yet, instead of customers you already had.</p>
+
+      <div class="fr-grid fr-grid--3">
+        {gains.map((g) => (
+          <div class="fr-card fr-card--win">
+            <span class="fr-win-gain">{g.gain}</span>
+            <h3>{g.t}</h3>
+            <p>{g.d}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= proof ======================= -->
+  <section class="fr-band fr-band--navy" id="proof">
+    <div class="fr-wrap">
+      <div class="fr-proof">
+        <div>
+          <div class="fr-eyebrow">Proof</div>
+          <h2>What a rebuild looked like on a kitchen retail account</h2>
+          <p class="fr-lede">A kitchen business generating six enquiries a month from Google. We
+            rebuilt the structure, split brand from non-brand, fixed what the account was counting
+            as a result, and tightened the areas it was buying.</p>
+          <div class="fr-proof-figs">
+            <div class="fr-proof-fig">
+              <div class="fr-proof-n">6 to 107</div>
+              <div class="fr-proof-c">Enquiries per month, within four months</div>
+            </div>
+            <div class="fr-proof-fig">
+              <div class="fr-proof-n">75% lower</div>
+              <div class="fr-proof-c">Cost per enquiry over the same period</div>
+            </div>
+          </div>
+        </div>
+        <div class="fr-quote-card">
+          <h3>Why it transfers to a network</h3>
+          <p>That was one business with one location. A franchise network has the same problems
+            multiplied by the number of branches, plus one more: the branches competing with each
+            other. The structure work is the same. The duplication is the extra prize.</p>
+          <p>Across our client base we manage around &pound;3M of ad spend a year and hold partner
+            status with Google, Microsoft, Meta and Amazon.</p>
+          <div class="fr-quote-meta">Kitchen retail lead generation, four month rebuild. Figures
+            from the client's own account.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= where it leaks ======================= -->
+  <section class="fr-band" id="leak">
+    <div class="fr-wrap">
+      <div class="fr-eyebrow">Where the money goes today</div>
+      <h2>Four leaks, none of which look like a problem in the account</h2>
+      <p class="fr-lede">Every account passes its own health check. The loss only appears when you
+        look at the network as one thing, which is usually nobody's job.</p>
+
+      <div class="fr-grid fr-grid--2">
+        {leaks.map((l, i) => (
+          <div class="fr-card">
+            <span class="fr-card-num">{String(i + 1).padStart(2, '0')}</span>
+            <h3>{l.t}</h3>
+            <p>{l.d}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= structures ======================= -->
+  <section class="fr-band fr-band--tint" id="structures">
+    <div class="fr-wrap">
+      <div class="fr-eyebrow">Choosing a structure</div>
+      <h2>Three options, and what each one buys you</h2>
+      <p class="fr-lede">The decision comes down to who holds the budget and who holds the data. We
+        will tell you which fits your network, including when the answer is to leave it alone.</p>
+
+      <div class="fr-table-wrap">
+        <table class="fr-table">
+          <thead>
+            <tr>
+              <th scope="col">Structure</th>
+              <th scope="col">Who it suits</th>
+              <th scope="col">What you gain</th>
+              <th scope="col">What it costs you</th>
+            </tr>
+          </thead>
+          <tbody>
+            {structures.map((s) => (
+              <tr>
+                <th scope="row">{s.name}</th>
+                <td>{s.suits}</td>
+                <td>
+                  {s.good ? <span class="fr-verdict fr-verdict--good">{s.gain}</span> : s.gain}
+                  {s.gainRest}
+                </td>
+                <td>
+                  {s.cost && <span class="fr-verdict fr-verdict--warn">{s.cost}</span>}
+                  {s.costRest}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="fr-callout">
+        <h4>We will also tell you when not to rebuild</h4>
+        <p>Every restructure resets what the bidding has learned, so it has to be worth more than
+          it costs. If the duplication in your network is small, we will say so and leave it alone.
+          That is a cheaper answer than the one most agencies give.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= free audit ======================= -->
+  <section class="fr-band" id="audit">
+    <div class="fr-wrap">
+      <div class="fr-eyebrow">The free network audit</div>
+      <h2>What you get in the first two weeks, at no cost</h2>
+      <p class="fr-lede">Four answers, each a number rather than an opinion, and all of it yours to
+        keep whether you work with us or not.</p>
+
+      <div class="fr-deliver">
+        {deliverables.map((d, i) => (
+          <div class="fr-deliver-item">
+            <span class="fr-deliver-mark" aria-hidden="true">{i + 1}</span>
+            <div>
+              <h3>{d.t}</h3>
+              <p>{d.d}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div class="fr-steps">
+        {steps.map((s) => (
+          <div class="fr-step">
+            <div class="fr-step-n">{s.n}</div>
+            <h3>{s.t}</h3>
+            <p>{s.d}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= numbers ======================= -->
+  <section class="fr-band fr-band--navy">
+    <div class="fr-wrap fr-wrap--tight">
+      <div class="fr-eyebrow">Who you would be working with</div>
+      <h2>Founder-led, and we have done this at scale</h2>
+      <div class="fr-figs">
+        <div class="fr-fig">
+          <div class="fr-fig-n">&pound;3M</div>
+          <div class="fr-fig-c">Annual ad spend under management across UK, EU and US accounts</div>
+        </div>
+        <div class="fr-fig">
+          <div class="fr-fig-n">90</div>
+          <div class="fr-fig-c">Showrooms in the largest UK franchise network we structure advertising for</div>
+        </div>
+        <div class="fr-fig">
+          <div class="fr-fig-n">4</div>
+          <div class="fr-fig-c">Platforms we hold partner status on: Google, Microsoft, Meta and Amazon</div>
+        </div>
+        <div class="fr-fig">
+          <div class="fr-fig-n">13+</div>
+          <div class="fr-fig-c">Client accounts across four currencies, managed day to day</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= faq ======================= -->
+  <section class="fr-band">
+    <div class="fr-wrap">
+      <div class="fr-eyebrow">What franchisees ask before they agree</div>
+      <h2>The six objections, answered</h2>
+      <p class="fr-lede">These are the questions location owners actually put to us when a network
+        moves to a central structure. The answers are what gets them on board.</p>
+
+      <div class="fr-faq">
+        {faqs.map((f, i) => (
+          <details open={i === 0}>
+            <summary>{f.q}</summary>
+            <div class="fr-answer"><p>{f.a}</p></div>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ======================= the form ======================= -->
+<section id="network-audit" class="relative py-16 lg:py-24 bg-navy scroll-mt-24" data-hide-sticky-cta>
+  <div class="absolute inset-0 dot-pattern opacity-5"></div>
+  <div class="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid lg:grid-cols-[0.9fr_1.1fr] gap-10 lg:gap-14 items-start">
+      <div>
+        <h2 class="text-3xl sm:text-4xl font-heading font-bold text-white mb-5">Get your free network audit</h2>
+        <p class="text-lg text-slate-light mb-6 leading-relaxed">Tell us the brand and roughly how many locations advertise, and we will name every account buying clicks to your website, show where your locations overlap, and put a monthly figure on the duplication. You get the findings either way. A quote only follows if you ask for one.</p>
+        <ul class="space-y-3 text-white mb-6">
+          <li class="flex gap-3"><span class="shrink-0 text-success font-bold" aria-hidden="true">&#10003;</span><span>Free, and no tie-in.</span></li>
+          <li class="flex gap-3"><span class="shrink-0 text-success font-bold" aria-hidden="true">&#10003;</span><span>First reply within 1 working day.</span></li>
+          <li class="flex gap-3"><span class="shrink-0 text-success font-bold" aria-hidden="true">&#10003;</span><span>We guarantee no positions, enquiry volume or cost per enquiry.</span></li>
+        </ul>
+        <p class="text-slate-light leading-relaxed">We do not need access to any franchisee's account to run the audit. If you are a single franchisee rather than head office, say so and we will look at your own territory instead of the network.</p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-xl border border-gray-200">
+        <form id="franchise-form" action="/api/submit" method="POST" data-astro-reload class="space-y-5">
+          <input type="hidden" name="_form" value="franchise" />
+          <input type="hidden" name="_next" value="https://visible-ads.com/franchise-google-ads/?thanks=1&form=franchise" />
+          <input type="hidden" name="request" value="Free franchise network audit" />
+          <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0;pointer-events:none" />
+          <div>
+            <label for="fr-name" class="block text-sm font-medium text-navy mb-1.5">Name</label>
+            <input type="text" id="fr-name" name="name" required class="w-full px-4 py-3 rounded-lg border border-gray-200 bg-white focus:border-electric focus:ring-2 focus:ring-electric/20 outline-none transition-all text-gray-700" placeholder="Your full name" />
+          </div>
+          <div>
+            <label for="fr-email" class="block text-sm font-medium text-navy mb-1.5">Email</label>
+            <input type="email" id="fr-email" name="email" required class="w-full px-4 py-3 rounded-lg border border-gray-200 bg-white focus:border-electric focus:ring-2 focus:ring-electric/20 outline-none transition-all text-gray-700" placeholder="you@company.com" />
+          </div>
+          <div>
+            <label for="fr-phone" class="block text-sm font-medium text-navy mb-1.5">Phone <span class="text-slate font-normal">(optional)</span></label>
+            <input type="tel" id="fr-phone" name="phone" class="w-full px-4 py-3 rounded-lg border border-gray-200 bg-white focus:border-electric focus:ring-2 focus:ring-electric/20 outline-none transition-all text-gray-700" placeholder="+44 7XXX XXXXXX" />
+          </div>
+          <div>
+            <label for="fr-business" class="block text-sm font-medium text-navy mb-1.5">Brand or network name</label>
+            <input type="text" id="fr-business" name="business_name" required class="w-full px-4 py-3 rounded-lg border border-gray-200 bg-white focus:border-electric focus:ring-2 focus:ring-electric/20 outline-none transition-all text-gray-700" placeholder="As customers would search for it" />
+          </div>
+          <div>
+            <label for="fr-website" class="block text-sm font-medium text-navy mb-1.5">Website <span class="text-slate font-normal">(optional)</span></label>
+            <input type="text" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" id="fr-website" name="website" class="w-full px-4 py-3 rounded-lg border border-gray-200 bg-white focus:border-electric focus:ring-2 focus:ring-electric/20 outline-none transition-all text-gray-700" placeholder="yoursite.co.uk" />
+          </div>
+          <div>
+            <label for="fr-role" class="block text-sm font-medium text-navy mb-1.5">Your role</label>
+            <select id="fr-role" name="role" required class="w-full px-4 py-3 rounded-lg border border-gray-200 bg-white focus:border-electric focus:ring-2 focus:ring-electric/20 outline-none transition-all text-gray-700">
+              <option value="" disabled selected>Select</option>
+              <option value="Franchisor or head office">Franchisor or head office</option>
+              <option value="Network marketing lead">Network marketing lead</option>
+              <option value="Franchisee or location owner">Franchisee or location owner</option>
+              <option value="Agency or partner">Agency or partner</option>
+            </select>
+          </div>
+          <div>
+            <label for="fr-locations" class="block text-sm font-medium text-navy mb-1.5">How many locations</label>
+            <select id="fr-locations" name="locations" required class="w-full px-4 py-3 rounded-lg border border-gray-200 bg-white focus:border-electric focus:ring-2 focus:ring-electric/20 outline-none transition-all text-gray-700">
+              <option value="" disabled selected>Select</option>
+              <option value="2 to 5">2 to 5</option>
+              <option value="6 to 20">6 to 20</option>
+              <option value="21 to 50">21 to 50</option>
+              <option value="More than 50">More than 50</option>
+              <option value="One branch of a larger network">One branch of a larger network</option>
+            </select>
+          </div>
+          <div>
+            <label for="fr-structure" class="block text-sm font-medium text-navy mb-1.5">How the advertising is run today</label>
+            <select id="fr-structure" name="current_structure" required class="w-full px-4 py-3 rounded-lg border border-gray-200 bg-white focus:border-electric focus:ring-2 focus:ring-electric/20 outline-none transition-all text-gray-700">
+              <option value="" disabled selected>Select</option>
+              <option value="Each location runs its own account">Each location runs its own account</option>
+              <option value="One central account">One central account</option>
+              <option value="A mix of both">A mix of both</option>
+              <option value="Not sure">Not sure</option>
+            </select>
+          </div>
+          <div>
+            <label for="fr-message" class="block text-sm font-medium text-navy mb-1.5">What you want to get out of it</label>
+            <textarea id="fr-message" name="message" rows="4" required class="w-full px-4 py-3 rounded-lg border border-gray-200 bg-white focus:border-electric focus:ring-2 focus:ring-electric/20 outline-none transition-all text-gray-700 resize-none" placeholder="For example: we think our branches are competing on brand searches and nobody can prove it"></textarea>
+          </div>
+          <Turnstile />
+          <button type="submit" class="w-full px-6 py-4 bg-cta text-white font-semibold rounded-lg hover:bg-electric transition-all duration-200 shadow-lg hover:shadow-xl hover:shadow-cta/25 text-lg">
+            Send my free network audit request
+          </button>
+          <p class="text-xs text-gray-700 leading-relaxed">We use your details to answer your enquiry and nothing else. See our <a href="/privacy-policy/" class="text-electric underline hover:text-electric-dark">privacy policy</a>.</p>
+        </form>
+        <script>
+          if (window.location.search.includes('thanks=1')) {
+            const form = document.getElementById('franchise-form');
+            if (form) form.innerHTML = '<div class="text-center py-12"><div class="w-16 h-16 rounded-full bg-success/10 flex items-center justify-center mx-auto mb-4"><svg class="w-8 h-8 text-success" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg></div><h3 class="text-xl font-heading font-bold text-navy mb-2">Thank You!</h3><p class="text-gray-700">We have your request. Boh will reply within 1 working day.</p></div>';
+          }
+        </script>
+      </div>
+    </div>
+  </div>
+</section>
+
+</Layout>
