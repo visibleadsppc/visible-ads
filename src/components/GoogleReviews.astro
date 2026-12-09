@@ -4,28 +4,7 @@ interface Props {
 }
 const { compact = false } = Astro.props;
 
-const reviewUrl = "https://www.google.com/maps/place/Visible+Ads/data=!4m2!3m1!1s0x0:0xc19421e998217581";
-
-const reviews = [
-  {
-    name: "David Archer",
-    company: "CFW / Sephra",
-    text: "The team's expertise in both paid search and Amazon marketplace management has been instrumental in scaling our business across multiple channels.",
-    stars: 5,
-  },
-  {
-    name: "Nari",
-    company: "Japan Centre",
-    text: "Visible Ads understood our unique market from day one. Their strategic approach to our campaigns delivered consistent growth and a return on investment that exceeded our expectations.",
-    stars: 5,
-  },
-  {
-    name: "Claudia Hawkins",
-    company: "Kingston CoWork",
-    text: "Boh and his team at Visible Ads have been running the SEO and local PPC ads for my coworking space for several years, and have generated lots of business. They are very responsive, professional and honest, highly recommended.",
-    stars: 5,
-  },
-];
+import { GOOGLE_PLACE_URL as reviewUrl, GOOGLE_RATING, GOOGLE_REVIEW_COUNT, TRUSTPILOT_URL, featuredReviews as reviews } from '../data/reviews';
 ---
 
 <div class="google-reviews">
@@ -42,8 +21,8 @@ const reviews = [
       {Array.from({ length: 5 }).map(() => (
         <svg class="w-5 h-5" viewBox="0 0 20 20" fill="#F59E0B"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.957a1 1 0 00.95.69h4.162c.969 0 1.371 1.24.588 1.81l-3.37 2.448a1 1 0 00-.364 1.118l1.287 3.957c.3.921-.755 1.688-1.54 1.118l-3.37-2.448a1 1 0 00-1.176 0l-3.37 2.448c-.784.57-1.838-.197-1.539-1.118l1.287-3.957a1 1 0 00-.364-1.118L2.063 9.384c-.783-.57-.38-1.81.588-1.81h4.162a1 1 0 00.95-.69l1.286-3.957z"/></svg>
       ))}
-      <span class="text-lg font-bold text-navy ml-1">5.0</span>
-      <span class="text-sm text-slate ml-1">(8 reviews)</span>
+      <span class="text-lg font-bold text-navy ml-1">{GOOGLE_RATING}</span>
+      <span class="text-sm text-slate ml-1">({GOOGLE_REVIEW_COUNT} reviews)</span>
     </div>
   </div>
 
@@ -60,6 +39,7 @@ const reviews = [
           <div>
             <p class="font-heading font-bold text-navy text-sm">{review.name}</p>
             <p class="text-slate text-xs">{review.company}</p>
+            <p class="text-slate text-xs mt-1">Source: {review.source}</p>
           </div>
         </div>
       ))}
@@ -67,9 +47,10 @@ const reviews = [
   )}
 
   <div class="mt-6">
-    <a href={reviewUrl} target="_blank" rel="noopener" class="inline-flex items-center gap-2 px-5 py-2.5 bg-white border border-gray-200 rounded-lg text-sm font-semibold text-navy hover:border-electric/40 hover:shadow-sm transition-all">
+    <a href={reviewUrl} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-5 py-2.5 bg-white border border-gray-200 rounded-lg text-sm font-semibold text-navy hover:border-electric/40 hover:shadow-sm transition-all">
       <svg class="w-4 h-4" viewBox="0 0 20 20" fill="#F59E0B"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.957a1 1 0 00.95.69h4.162c.969 0 1.371 1.24.588 1.81l-3.37 2.448a1 1 0 00-.364 1.118l1.287 3.957c.3.921-.755 1.688-1.54 1.118l-3.37-2.448a1 1 0 00-1.176 0l-3.37 2.448c-.784.57-1.838-.197-1.539-1.118l1.287-3.957a1 1 0 00-.364-1.118L2.063 9.384c-.783-.57-.38-1.81.588-1.81h4.162a1 1 0 00.95-.69l1.286-3.957z"/></svg>
-      See more reviews
+      See more reviews on Google
     </a>
+    <a href={TRUSTPILOT_URL} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 ml-3 px-5 py-2.5 bg-white border border-gray-200 rounded-lg text-sm font-semibold text-navy hover:border-electric/40 hover:shadow-sm transition-all">Read our Trustpilot reviews</a>
   </div>
 </div>

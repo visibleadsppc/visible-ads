@@ -8,6 +8,7 @@ import CountUp from '../components/CountUp.astro';
 import ClientLogos from '../components/ClientLogos.astro';
 import PartnerBadges from '../components/PartnerBadges.astro';
 import GoogleReviews from '../components/GoogleReviews.astro';
+import { GOOGLE_PLACE_URL, GOOGLE_RATING, GOOGLE_REVIEW_COUNT, TRUSTPILOT_URL, reviewSchema } from '../data/reviews';
 import RoiCalculator from '../components/RoiCalculator.astro';
 import AdsWizard from '../components/AdsWizard.astro';
 import ProofStrip from '../components/visuals/ProofStrip.astro';
@@ -24,15 +25,16 @@ const schema = {
       "url": "https://visible-ads.com",
       "description": "Digital advertising agency delivering measurable ROI through Google, Meta, Amazon, and Bing campaigns for businesses generating £1M+ revenue.",
       "knowsAbout": ["Google Ads", "Bing Ads", "Amazon Advertising", "SEO", "Paid Social", "Conversion Rate Optimisation"],
-      "sameAs": ["https://www.linkedin.com/company/visibleads/", "https://www.google.com/maps/place/Visible+Ads/data=!4m2!3m1!1s0x0:0xc19421e998217581"],
+      "sameAs": ["https://www.linkedin.com/company/visibleads/", GOOGLE_PLACE_URL, TRUSTPILOT_URL],
       "aggregateRating": {
         "@type": "AggregateRating",
-        "ratingValue": "5.0",
+        "ratingValue": GOOGLE_RATING,
         "bestRating": "5",
         "worstRating": "1",
-        "ratingCount": "8",
-        "reviewCount": "8"
+        "ratingCount": String(GOOGLE_REVIEW_COUNT),
+        "reviewCount": String(GOOGLE_REVIEW_COUNT)
       },
+      "review": reviewSchema,
       "address": {
         "@type": "PostalAddress",
         "streetAddress": "1 Buckland's Wharf, Thames Side",

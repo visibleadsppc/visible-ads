@@ -1,0 +1,27 @@
+---
+import { GOOGLE_RATING, GOOGLE_REVIEW_COUNT, GOOGLE_REVIEWS_URL, TRUSTPILOT_URL, featuredReviews } from '../data/reviews';
+const quotes = featuredReviews.slice(0, 2);
+---
+
+<section class="py-12 lg:py-14 bg-white border-t border-gray-100" aria-label="Client reviews">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+      <p class="text-lg font-heading font-semibold text-navy">
+        <span class="text-amber-500" aria-hidden="true">★★★★★</span>
+        {GOOGLE_RATING} on Google from {GOOGLE_REVIEW_COUNT} client reviews
+      </p>
+      <div class="flex flex-wrap gap-3 text-sm font-semibold">
+        <a href={GOOGLE_REVIEWS_URL} target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-lg border border-gray-200 text-navy hover:border-electric/40 transition-all">Read them on Google</a>
+        <a href={TRUSTPILOT_URL} target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-lg border border-gray-200 text-navy hover:border-electric/40 transition-all">Read them on Trustpilot</a>
+      </div>
+    </div>
+    <div class="grid md:grid-cols-2 gap-6">
+      {quotes.map((q) => (
+        <figure class="bg-sky-tint rounded-2xl p-6 border border-gray-100">
+          <blockquote class="text-gray-700 text-sm leading-relaxed">"{q.text}"</blockquote>
+          <figcaption class="mt-3 text-sm"><span class="font-heading font-bold text-navy">{q.name}</span>, <span class="text-slate">{q.company}</span> <span class="text-slate">({q.source} review)</span></figcaption>
+        </figure>
+      ))}
+    </div>
+  </div>
+</section>
