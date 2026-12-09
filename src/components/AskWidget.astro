@@ -1,0 +1,514 @@
+---
+// The site assistant: a launcher beside the WhatsApp float, and a panel that streams answers
+// from /api/chat on the forms worker. The worker holds the API key and the only facts the
+// assistant is allowed to state; this component is presentation, transport and nothing else.
+//
+// Three things here are deliberate and easy to undo by accident:
+//  * The launcher sits at right-24, to the LEFT of the WhatsApp float rather than on top of
+//    it, and follows the same "hidden on mobile until scrolled" rule, because at the top of a
+//    phone screen that corner belongs to the hero CTAs.
+//  * The conversation lives in sessionStorage. The site runs Astro view transitions, so every
+//    navigation replaces the DOM and would otherwise throw away a conversation in progress.
+//  * Assistant text is escaped before anything else happens to it, and only links to our own
+//    relative paths are turned back into anchors. Model output is not trusted markup.
+
+const SUGGESTIONS = [
+  'What does Google Ads management cost?',
+  'How do you work out if my ads are profitable?',
+  "What's in the free audit?",
+  'Do you do white-label work for agencies?',
+];
+---
+
+<button
+  id="ask-launcher"
+  type="button"
+  aria-label="Ask our AI assistant about Visible Ads"
+  aria-expanded="false"
+  aria-controls="ask-panel"
+  class="ask-float fixed bottom-20 lg:bottom-6 right-24 z-40 w-14 h-14 rounded-full flex items-center justify-center text-white shadow-lg bg-gradient-to-br from-electric to-electric-dark hover:shadow-xl hover:scale-110 transition-[transform,box-shadow] duration-200"
+>
+  <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+    <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 9.75h7.5m-7.5 3h4.5m-6.69 6.44L3 21V5.25A2.25 2.25 0 0 1 5.25 3h13.5A2.25 2.25 0 0 1 21 5.25v9A2.25 2.25 0 0 1 18.75 16.5H7.56a2.25 2.25 0 0 0-1.59.66Z"/>
+  </svg>
+  <span class="sr-only">Ask a question</span>
+</button>
+
+<div
+  id="ask-panel"
+  role="dialog"
+  aria-modal="false"
+  aria-labelledby="ask-panel-title"
+  class="ask-panel fixed z-50 flex flex-col bg-white shadow-2xl border border-gray-200
+         inset-x-0 bottom-0 top-16 rounded-t-2xl
+         sm:inset-auto sm:bottom-6 sm:right-6 sm:top-auto sm:w-[26rem] sm:h-[34rem] sm:max-h-[calc(100vh-3rem)] sm:rounded-2xl"
+  hidden
+>
+  <div class="flex items-start gap-3 px-4 py-3 border-b border-gray-200 bg-navy rounded-t-2xl">
+    <div class="w-9 h-9 rounded-full bg-electric/20 flex items-center justify-center shrink-0 mt-0.5">
+      <svg class="w-5 h-5 text-electric-light" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.091 3.09ZM18.259 8.715 18 9.75l-.259-1.035a3.375 3.375 0 0 0-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 0 0 2.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 0 0 2.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 0 0-2.456 2.456Z"/>
+      </svg>
+    </div>
+    <div class="min-w-0 flex-1">
+      <p id="ask-panel-title" class="font-heading font-bold text-white leading-tight">Ask Visible Ads</p>
+      <p class="text-xs text-slate-light leading-snug mt-0.5">An AI assistant, answering from what is on this site</p>
+    </div>
+    <button
+      id="ask-close"
+      type="button"
+      aria-label="Close the assistant"
+      class="shrink-0 w-8 h-8 rounded-lg text-slate-light hover:text-white hover:bg-white/10 flex items-center justify-center transition-colors"
+    >
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/>
+      </svg>
+    </button>
+  </div>
+
+  <div id="ask-log" class="flex-1 overflow-y-auto px-4 py-4 space-y-3" aria-live="polite" aria-atomic="false">
+    <div id="ask-intro">
+      <p class="text-sm text-slate-dark leading-relaxed">
+        Ask about our services, what they cost, how we judge whether advertising is profitable, or
+        anything else on the site. For a straight answer on your own account, the
+        <a href="/free-ads-audit/" class="text-electric-dark underline underline-offset-2">free profit audit</a>
+        is the quicker route.
+      </p>
+      <div class="mt-4 flex flex-wrap gap-2">
+        {SUGGESTIONS.map((q) => (
+          <button type="button" class="ask-chip" data-ask-suggestion={q}>{q}</button>
+        ))}
+      </div>
+    </div>
+  </div>
+
+  <form id="ask-form" class="border-t border-gray-200 p-3">
+    <div class="flex items-end gap-2">
+      <label for="ask-input" class="sr-only">Your question</label>
+      <textarea
+        id="ask-input"
+        rows="1"
+        maxlength="600"
+        placeholder="Ask about our ads work"
+        class="ask-text flex-1 resize-none rounded-xl border border-gray-300 px-3 py-2.5 text-sm text-navy placeholder:text-slate-light focus:border-electric focus:ring-2 focus:ring-electric/20 outline-none max-h-28"
+      ></textarea>
+      <button
+        id="ask-send"
+        type="submit"
+        aria-label="Send"
+        class="shrink-0 w-10 h-10 rounded-xl bg-cta text-white flex items-center justify-center hover:bg-electric transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 12 3.269 3.126A59.768 59.768 0 0 1 21.485 12 59.77 59.77 0 0 1 3.27 20.876L5.999 12Zm0 0h7.5"/>
+        </svg>
+      </button>
+    </div>
+    <p class="mt-2 text-[0.7rem] leading-snug text-slate">
+      Answers come from this site and can be wrong. Nothing here is a quote or a guarantee.
+    </p>
+  </form>
+</div>
+
+<!--
+  is:global, on the same reasoning as the four tool components: every message bubble is built
+  at runtime, so Astro's scoping attribute never reaches it and a scoped rule would silently
+  miss. Every selector is prefixed with this component's own ids, so nothing leaks.
+-->
+<style is:global>
+  #ask-panel .ask-msg { max-width: 92%; font-size: 0.875rem; line-height: 1.6; border-radius: 1rem; padding: 0.625rem 0.875rem; }
+  #ask-panel .ask-msg p { margin: 0; }
+  #ask-panel .ask-msg p + p { margin-top: 0.6rem; }
+  #ask-panel .ask-msg ul { margin: 0.6rem 0 0; padding-left: 1.1rem; list-style: disc; }
+  #ask-panel .ask-msg li + li { margin-top: 0.25rem; }
+  #ask-panel .ask-me { margin-left: auto; background: var(--color-electric); color: #fff; border-bottom-right-radius: 0.3rem; }
+  #ask-panel .ask-me a { color: #fff; text-decoration: underline; }
+  #ask-panel .ask-them { margin-right: auto; background: #F1F5F9; color: var(--color-navy); border-bottom-left-radius: 0.3rem; }
+  #ask-panel .ask-them a { color: var(--color-electric-dark); text-decoration: underline; text-underline-offset: 2px; }
+  #ask-panel .ask-note { margin-right: auto; background: #FEF3C7; color: #78350F; }
+  #ask-panel .ask-note a { color: #78350F; text-decoration: underline; }
+
+  #ask-panel .ask-chip {
+    font-size: 0.8125rem; line-height: 1.3; text-align: left;
+    padding: 0.45rem 0.75rem; border-radius: 999px;
+    border: 1px solid #CBD5E1; color: var(--color-slate-dark); background: #fff;
+    transition: border-color .15s ease, color .15s ease, background .15s ease;
+  }
+  #ask-panel .ask-chip:hover { border-color: var(--color-electric); color: var(--color-electric-dark); background: var(--color-sky-tint); }
+
+  /* The three dots while we wait for the first token. */
+  #ask-panel .ask-dots { display: inline-flex; gap: 0.25rem; }
+  #ask-panel .ask-dots i { width: 0.4rem; height: 0.4rem; border-radius: 999px; background: var(--color-slate-light); animation: ask-bounce 1.2s infinite ease-in-out; }
+  #ask-panel .ask-dots i:nth-child(2) { animation-delay: .15s; }
+  #ask-panel .ask-dots i:nth-child(3) { animation-delay: .3s; }
+  @keyframes ask-bounce { 0%, 60%, 100% { transform: translateY(0); opacity: .45; } 30% { transform: translateY(-0.25rem); opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) {
+    #ask-panel .ask-dots i { animation: none; }
+  }
+
+  /* Same rule as the WhatsApp float: on a phone this corner is the hero's until you scroll.
+     Mirrors the html.js guard in Layout.astro so the button is never stranded hidden with
+     JavaScript off. */
+  html.js #ask-launcher.ask-hidden { opacity: 0; pointer-events: none; }
+</style>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const panel = document.getElementById('ask-panel') as HTMLElement | null;
+    const launcher = document.getElementById('ask-launcher') as HTMLButtonElement | null;
+    const log = document.getElementById('ask-log') as HTMLElement | null;
+    const intro = document.getElementById('ask-intro') as HTMLElement | null;
+    const form = document.getElementById('ask-form') as HTMLFormElement | null;
+    const input = document.getElementById('ask-input') as HTMLTextAreaElement | null;
+    const send = document.getElementById('ask-send') as HTMLButtonElement | null;
+    const close = document.getElementById('ask-close') as HTMLButtonElement | null;
+    if (!panel || !launcher || !log || !intro || !form || !input || !send || !close) return;
+
+    const ENDPOINT = '/api/chat';
+    const HISTORY_KEY = 'va_ask_history';
+    const OPEN_KEY = 'va_ask_open';
+    // The worker rejects more than 16 turns outright. Stopping one pair short means the cap is
+    // explained in the panel rather than arriving as a validation error.
+    const MAX_TURNS = 14;
+
+    type Turn = { role: 'user' | 'assistant'; content: string };
+    let history: Turn[] = [];
+    let busy = false;
+
+    // sessionStorage throws outright in some privacy modes, so every access is guarded and a
+    // failure means "start a fresh conversation", never an exception that takes the page
+    // script down with it.
+    const read = (key: string): string | null => {
+      try {
+        return window.sessionStorage.getItem(key);
+      } catch {
+        return null;
+      }
+    };
+    const write = (key: string, value: string) => {
+      try {
+        window.sessionStorage.setItem(key, value);
+      } catch {
+        /* nothing to do */
+      }
+    };
+    const drop = (key: string) => {
+      try {
+        window.sessionStorage.removeItem(key);
+      } catch {
+        /* nothing to do */
+      }
+    };
+
+    const escapeHtml = (text: string) =>
+      text
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+
+    // Assistant text is escaped FIRST, then a deliberately small amount of markdown is put
+    // back: paragraphs, simple bullets, and links to our own relative paths only. An absolute
+    // URL is left as plain text on purpose, so a link can never point off the site.
+    const render = (text: string) => {
+      const linkify = (chunk: string) =>
+        escapeHtml(chunk).replace(
+          /\[([^\]\n]{1,100})\]\((\/[A-Za-z0-9\-._~/#?=&amp;%]*)\)/g,
+          (_m, label: string, href: string) => `<a href="${href.replace(/&amp;/g, '&')}">${label}</a>`,
+        );
+
+      // A block is split further into runs of bullet lines and runs of ordinary lines, because
+      // a model writes "Three things:" and its bullets as one block far more often than it
+      // leaves a blank line between them.
+      const renderBlock = (block: string) => {
+        const isBullet = (line: string) => /^\s*[-*]\s+/.test(line);
+        let out = '';
+        let run: string[] = [];
+        let runIsBullets = false;
+
+        const flush = () => {
+          if (!run.length) return;
+          if (runIsBullets) {
+            out += `<ul>${run.map((line) => `<li>${linkify(line.replace(/^\s*[-*]\s+/, ''))}</li>`).join('')}</ul>`;
+          } else {
+            out += `<p>${run.map(linkify).join('<br>')}</p>`;
+          }
+          run = [];
+        };
+
+        for (const line of block.split('\n')) {
+          const bullet = isBullet(line);
+          if (run.length && bullet !== runIsBullets) flush();
+          runIsBullets = bullet;
+          run.push(line);
+        }
+        flush();
+        return out;
+      };
+
+      return text.trim().split(/\n{2,}/).map(renderBlock).join('');
+    };
+
+    const bubble = (kind: 'me' | 'them' | 'note', html: string) => {
+      const el = document.createElement('div');
+      el.className = `ask-msg ask-${kind}`;
+      el.innerHTML = html;
+      log.appendChild(el);
+      return el;
+    };
+
+    const scrollDown = () => {
+      log.scrollTop = log.scrollHeight;
+    };
+
+    const paint = () => {
+      // Rebuild the transcript from history, which is also what restores it after a page
+      // navigation has replaced the whole DOM.
+      Array.from(log.children).forEach((child) => {
+        if (child !== intro) child.remove();
+      });
+      intro.hidden = history.length > 0;
+      history.forEach((turn) => {
+        bubble(turn.role === 'user' ? 'me' : 'them', render(turn.content));
+      });
+      scrollDown();
+    };
+
+    const persist = () => {
+      if (history.length) write(HISTORY_KEY, JSON.stringify(history));
+      else drop(HISTORY_KEY);
+    };
+
+    const restore = () => {
+      const raw = read(HISTORY_KEY);
+      if (!raw) return;
+      try {
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) return;
+        history = parsed
+          .filter(
+            (turn): turn is Turn =>
+              turn &&
+              (turn.role === 'user' || turn.role === 'assistant') &&
+              typeof turn.content === 'string' &&
+              turn.content.length > 0,
+          )
+          .slice(-MAX_TURNS);
+      } catch {
+        history = [];
+      }
+    };
+
+    const setOpen = (open: boolean, focus = true) => {
+      panel.hidden = !open;
+      launcher.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) {
+        write(OPEN_KEY, '1');
+        scrollDown();
+        if (focus) input.focus();
+      } else {
+        drop(OPEN_KEY);
+      }
+    };
+
+    const NOTES: Record<string, string> = {
+      unconfigured:
+        'The assistant is not switched on yet. <a href="/contact/">Send us the question</a> and you will get a reply within one working day, or <a href="/free-ads-audit/">book a free profit audit</a>.',
+      rate_limited: 'That is a lot of questions at once. Give it a minute and try again.',
+      busy: 'The assistant is busy right now. Try again in a moment, or <a href="/contact/">get in touch</a>.',
+      bad_messages: 'Something went wrong with that message. Try asking it again.',
+      offline: 'That did not send. Check your connection and try again.',
+      failed:
+        'Something went wrong at our end. <a href="/contact/">Ask us directly</a> and we will come back to you within one working day.',
+    };
+
+    const note = (code: string) => {
+      bubble('note', `<p>${NOTES[code] || NOTES.failed}</p>`);
+      scrollDown();
+    };
+
+    async function ask(question: string) {
+      const text = question.trim().slice(0, 600);
+      if (!text || busy) return;
+
+      if (history.length >= MAX_TURNS) {
+        bubble(
+          'note',
+          '<p>This conversation has run as far as it usefully can. A <a href="/free-ads-audit/">free profit audit</a> or a <a href="/contact/">quick call</a> will get you further than I can from here.</p>',
+        );
+        scrollDown();
+        return;
+      }
+
+      busy = true;
+      send.disabled = true;
+      intro.hidden = true;
+      history.push({ role: 'user', content: text });
+      bubble('me', render(text));
+      persist();
+
+      const question_bubble = log.lastElementChild;
+      const answer = bubble('them', '<p><span class="ask-dots"><i></i><i></i><i></i></span></p>');
+      scrollDown();
+
+      let reply = '';
+      // On a failure the question comes off the screen as well as out of the history, and the
+      // text goes back in the box. Leaving it on screen but out of the history would show a
+      // transcript we are not actually sending, and the next answer would read as a non
+      // sequitur; putting it back in the box makes a retry one keystroke.
+      const fail = (code: string) => {
+        answer.remove();
+        question_bubble?.remove();
+        history.pop();
+        persist();
+        note(code);
+        if (!input.value) input.value = text;
+      };
+
+      try {
+        const res = await fetch(ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ messages: history }),
+        });
+
+        if (!res.ok || !res.body) {
+          let code = 'failed';
+          try {
+            const payload = await res.json();
+            if (payload && typeof payload.error === 'string') code = payload.error;
+          } catch {
+            /* keep the generic note */
+          }
+          fail(code);
+          return;
+        }
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+        let errored = '';
+
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+
+          // One SSE frame per blank line, and a chunk can split a frame anywhere, so the tail
+          // waits for its terminator.
+          const frames = buffer.split('\n\n');
+          buffer = frames.pop() || '';
+
+          for (const frame of frames) {
+            for (const line of frame.split('\n')) {
+              if (!line.startsWith('data:')) continue;
+              const raw = line.slice(5).trim();
+              if (!raw) continue;
+              let event: { t?: string; text?: string; error?: string };
+              try {
+                event = JSON.parse(raw);
+              } catch {
+                continue;
+              }
+              if (event.t === 'delta' && event.text) {
+                reply += event.text;
+                answer.innerHTML = render(reply);
+                scrollDown();
+              } else if (event.t === 'error') {
+                errored = event.error || 'failed';
+              }
+            }
+          }
+        }
+
+        if (!reply.trim()) {
+          fail(errored || 'failed');
+          return;
+        }
+
+        history.push({ role: 'assistant', content: reply.trim() });
+        persist();
+      } catch {
+        // An aborted stream that already has text on screen keeps what arrived: the visitor
+        // can read it, and the turn is recorded so a follow-up still makes sense.
+        if (reply.trim()) {
+          history.push({ role: 'assistant', content: reply.trim() });
+          persist();
+        } else {
+          fail(navigator.onLine === false ? 'offline' : 'failed');
+        }
+      } finally {
+        busy = false;
+        send.disabled = false;
+      }
+    }
+
+    launcher.addEventListener('click', () => setOpen(panel.hidden));
+    close.addEventListener('click', () => {
+      setOpen(false, false);
+      launcher.focus();
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !panel.hidden) {
+        setOpen(false, false);
+        launcher.focus();
+      }
+    });
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const question = input.value;
+      input.value = '';
+      input.style.height = 'auto';
+      void ask(question);
+    });
+
+    // Enter sends, shift+Enter makes a new line, which is what a chat box is expected to do.
+    input.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' && !event.shiftKey) {
+        event.preventDefault();
+        form.requestSubmit();
+      }
+    });
+
+    input.addEventListener('input', () => {
+      input.style.height = 'auto';
+      input.style.height = `${Math.min(input.scrollHeight, 112)}px`;
+    });
+
+    log.addEventListener('click', (event) => {
+      const chip = (event.target as Element | null)?.closest<HTMLElement>('[data-ask-suggestion]');
+      if (!chip) return;
+      void ask(chip.dataset.askSuggestion || '');
+    });
+
+    // How the homepage hero hands a question over. Anything on any page can open the panel
+    // this way, with or without a question.
+    window.addEventListener('va-ask', ((event: CustomEvent<{ question?: string }>) => {
+      setOpen(true);
+      const question = event.detail?.question;
+      if (question) void ask(question);
+    }) as EventListener);
+
+    // The launcher follows the WhatsApp float's rule, so the two never argue about that
+    // corner on a phone.
+    const syncLauncher = () => {
+      const past = window.scrollY > 500;
+      const hide = !past && window.matchMedia('(max-width: 1023px)').matches && panel.hidden;
+      launcher.classList.toggle('ask-hidden', hide);
+      launcher.toggleAttribute('inert', hide);
+      if (hide) launcher.setAttribute('aria-hidden', 'true');
+      else launcher.removeAttribute('aria-hidden');
+    };
+
+    window.addEventListener('scroll', syncLauncher, { passive: true });
+    window.addEventListener('resize', syncLauncher);
+
+    restore();
+    paint();
+    syncLauncher();
+    // Reopen without stealing focus: a navigation should not pull the caret out of the page
+    // the visitor has just landed on.
+    if (read(OPEN_KEY)) setOpen(true, false);
+  });
+</script>
