@@ -7,6 +7,7 @@ import MarginSplit from '../components/visuals/MarginSplit.astro';
 import CountUp from '../components/CountUp.astro';
 import ClientLogos from '../components/ClientLogos.astro';
 import PartnerBadges from '../components/PartnerBadges.astro';
+import TrustBar from '../components/TrustBar.astro';
 import GoogleReviews from '../components/GoogleReviews.astro';
 import { GOOGLE_PLACE_URL, GOOGLE_RATING, GOOGLE_REVIEW_COUNT, TRUSTPILOT_URL, reviewSchema } from '../data/reviews';
 import RoiCalculator from '../components/RoiCalculator.astro';
@@ -152,6 +153,8 @@ const schema = {
     </div>
   </div>
 </section>
+
+<TrustBar />
 
 <section class="bg-gray-50" data-animate>
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-24">
