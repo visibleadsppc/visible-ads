@@ -16,7 +16,7 @@ const faqs = [
   },
   {
     question: 'How much do PPC management services cost?',
-    answer: 'Our fees are per channel managed plus VAT. Silver is £1,000 a month for ad budgets up to £3,000 (10 hours a month). Gold is £1,500 a month for budgets up to £20,000 (20 hours). Platinum is £2,000 a month plus 5% for budgets over £20,000 (35 hours, with click-fraud protection). A performance model with a reduced or zero retainer and a revenue share is available by application. Creative is not included, and Meta and Google need a one-off £1,000 tracking setup. The minimum term is three months and then rolling monthly with 30 days notice.',
+    answer: 'Our fees are per channel managed plus VAT. Where we manage more than one channel, the fee per channel is discounted, agreed at scoping. Silver is £1,500 a month for ad budgets up to £3,000 (10 hours a month). Gold is £2,000 a month for budgets up to £20,000 (20 hours). Platinum is £2,500 a month plus 5% for budgets over £20,000 (35 hours, with click-fraud protection). A performance model with a reduced or zero retainer and a revenue share is available by application. Creative is not included, and Meta and Google need a one-off £1,000 tracking setup. The minimum term is three months and then rolling monthly with 30 days notice.',
   },
   {
     question: 'How do you decide when to increase or cut ad spend?',
@@ -75,9 +75,9 @@ const rules = [
 ];
 
 const tiers = [
-  { name: 'Silver', fee: '£1,000 a month', budget: 'Ad budget up to £3,000', hours: '10 hours a month', extras: 'CRO, KPI dashboard, weekly calls or video updates, quarterly review' },
-  { name: 'Gold', fee: '£1,500 a month', budget: 'Ad budget up to £20,000', hours: '20 hours a month', extras: 'Unlimited campaigns on the channel' },
-  { name: 'Platinum', fee: '£2,000 a month plus 5%', budget: 'Ad budget over £20,000', hours: '35 hours a month', extras: 'Click-fraud protection' },
+  { name: 'Silver', fee: '£1,500 a month', budget: 'Ad budget up to £3,000', hours: '10 hours a month', extras: 'CRO, KPI dashboard, weekly calls or video updates, quarterly review' },
+  { name: 'Gold', fee: '£2,000 a month', budget: 'Ad budget up to £20,000', hours: '20 hours a month', extras: 'Unlimited campaigns on the channel' },
+  { name: 'Platinum', fee: '£2,500 a month plus 5%', budget: 'Ad budget over £20,000', hours: '35 hours a month', extras: 'Click-fraud protection' },
 ];
 ---
 
@@ -167,7 +167,7 @@ const tiers = [
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="max-w-3xl mb-12">
         <h2 class="text-3xl sm:text-4xl font-heading font-bold text-navy mb-6">PPC management pricing</h2>
-        <p class="text-lg text-gray-700 leading-relaxed">Fees are per channel managed plus VAT with unlimited campaigns on that channel. Your ad budget is paid to the platforms separately.</p>
+        <p class="text-lg text-gray-700 leading-relaxed">Fees are per channel managed plus VAT with unlimited campaigns on that channel. Where we manage more than one channel, the fee per channel is discounted, agreed at scoping. Your ad budget is paid to the platforms separately.</p>
       </div>
       <FeeBands id="fee-mgmt" interactive terms={false} heading="Find your tier from your monthly ad budget" note="Silver includes CRO, a KPI dashboard, weekly calls or video updates and a quarterly review." />
       <p class="text-gray-700 mt-8 leading-relaxed max-w-3xl">A performance model with a reduced or zero retainer and a revenue share is available by application. Creative is not included. Meta and Google need a one-off £1,000 tracking setup. The minimum term is three months and then rolling monthly with 30 days notice. Agencies looking for delivery under their own brand should see our <a href="/white-label-ppc-seo-pricing-uk/" class="text-electric underline hover:text-electric-dark">white-label PPC pricing</a>.</p>
