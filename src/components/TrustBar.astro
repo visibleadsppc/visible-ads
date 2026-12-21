@@ -15,17 +15,22 @@
 // with the review strip further down the page. That file carries the date it was last checked
 // against Google; this component deliberately has no number of its own.
 //
-// ⚠️ Why the logos sit on white chips rather than straight on the navy, which is how the bar
-// that prompted this looks. Our three award files are NOT transparent: uk-search-awards.webp
-// and uk-ecommerce-awards.webp are RGB with a solid white background, so the usual dark-mode
-// trick (`brightness-0 invert`, what PartnerBadges does) turns each one into a plain white
-// rectangle. Checked on the files, not assumed. A chip keeps each mark in its own colours,
-// which is also what the awards bodies' own guidelines ask for.
+// The three marks are flattened to white on the navy, which is how the bar Boh screenshotted
+// looks. That needs TRANSPARENT artwork, and the files originally in public/images/partners/
+// were not: uk-search-awards.webp and uk-ecommerce-awards.webp are RGB on a solid white
+// ground, so `brightness-0 invert` turned each into a plain white rectangle. The *-mark.webp
+// files this component uses are alpha versions built from them, and they are what make the
+// dark treatment work. The originals are untouched, because PartnerBadges still uses them on
+// white backgrounds.
 //
-// ⚠️ National Digital Awards is a text chip because we hold no logo for it. The file at
-// /images/partners/national-digital-awards.webp is a social media "I AM A FINALIST" square
-// carrying two sponsors' logos, a hashtag, a date and a venue. It is not a badge and it does
-// not belong in a trust bar. Swap this chip for an <img> the day a real logo arrives.
+// 🚨 The National Digital Awards mark was cut out of the OFFICIAL finalist badge, kept
+// verbatim at /images/awards/national-digital-awards-2026-finalist.jpg. That badge is the
+// only artwork the awards body issues, it is a 1080x1080 social square carrying two sponsors'
+// logos, our own logo, a hashtag, a date and a venue, and it is illegible at bar height. The
+// badge is also where the CATEGORY comes from: Visible Ads is a finalist for **PPC Campaign
+// of the Year**, which nothing on the site said before 21 Dec 2026. Do not reword that to a
+// different category.
+
 import { GOOGLE_RATING, GOOGLE_REVIEW_COUNT, GOOGLE_REVIEWS_URL } from '../data/reviews';
 
 interface Props {
@@ -41,8 +46,8 @@ const {
 } = Astro.props;
 
 const awards = [
-  { name: 'Winner, UK Search Awards 2022', src: '/images/partners/uk-search-awards.webp' },
-  { name: 'Finalist, UK eCommerce Awards 2024', src: '/images/partners/uk-ecommerce-awards.webp' },
+  { name: 'Winner, UK Search Awards 2022', src: '/images/partners/uk-search-awards-mark.webp', w: 286, h: 102 },
+  { name: 'Finalist, UK eCommerce Awards 2024', src: '/images/partners/uk-ecommerce-awards-mark.webp', w: 206, h: 132, cls: 'tb-mark-ecom' },
 ];
 ---
 
@@ -66,14 +71,23 @@ const awards = [
     </a>
 
     {awards.map((a) => (
-      <span class="tb-chip">
-        <img src={a.src} alt={a.name} width="160" height="56" loading="lazy" decoding="async" />
-      </span>
+      <img class={`tb-mark ${a.cls ?? ''}`} src={a.src} alt={a.name} width={a.w} height={a.h} loading="eager" decoding="async" />
     ))}
 
-    <span class="tb-chip tb-chip-text">
-      <span class="tb-chip-name">National Digital Awards</span>
-      <span class="tb-chip-rank">Finalist 2026</span>
+    <span class="tb-nda">
+      <img
+        class="tb-mark tb-mark-nda"
+        src="/images/partners/national-digital-awards-mark.webp"
+        alt="National Digital Awards"
+        width="216"
+        height="78"
+        loading="eager"
+        decoding="async"
+      />
+      <span class="tb-nda-rank">
+        <span class="tb-nda-line">Finalist 2026</span>
+        <span class="tb-nda-line">PPC Campaign of the Year</span>
+      </span>
     </span>
 
     <p class="tb-claim"><strong>{claimLead}</strong> {claim}</p>
@@ -121,32 +135,35 @@ const awards = [
   .tb-stars svg { width: 18px; height: 18px; }
   .tb-count { font-size: 0.9rem; color: #CBD5E1; white-space: nowrap; }
 
-  /* Award chips. See the note at the top for why these are not flattened to white. */
-  .tb-chip {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    background: #FFFFFF;
-    border-radius: 10px;
-    padding: 8px 14px;
-    height: 60px;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  /* Award marks. Alpha artwork flattened to white, see the note at the top. */
+  .tb-mark {
+    height: 40px;
+    width: auto;
+    max-width: 170px;
+    object-fit: contain;
+    display: block;
+    filter: brightness(0) invert(1);
+    opacity: 0.95;
   }
-  .tb-chip img { height: 100%; width: auto; max-width: 150px; object-fit: contain; display: block; }
 
-  .tb-chip-text { flex-direction: column; gap: 2px; line-height: 1.15; text-align: center; }
-  .tb-chip-name {
-    font-family: var(--font-heading);
-    font-weight: 700;
-    font-size: 0.82rem;
-    color: var(--color-navy);
-  }
-  .tb-chip-rank {
-    font-size: 0.72rem;
+  /* The eCommerce mark is a tall, dense lockup, so it needs more height than the wide
+     ones to read at the same visual weight. Source is 206x132, so 48px is still inside 2x. */
+  .tb-mark-ecom { height: 48px; max-width: 86px; }
+
+  .tb-nda { display: inline-flex; flex-direction: column; align-items: center; gap: 5px; }
+  /* Capped at its own 78px source height so it never has to be upscaled. */
+  .tb-mark-nda { height: 32px; max-width: 150px; }
+  /* Two deliberate lines: left to wrap on its own it breaks after "PPC". */
+  .tb-nda-line { display: block; }
+  .tb-nda-rank {
+    max-width: 170px;
+    font-size: 0.66rem;
     font-weight: 600;
-    letter-spacing: 0.04em;
+    line-height: 1.3;
+    letter-spacing: 0.03em;
     text-transform: uppercase;
-    color: var(--color-electric-dark);
+    text-align: center;
+    color: #93C5FD;
   }
 
   .tb-claim {
@@ -161,10 +178,11 @@ const awards = [
   /* On a phone the row becomes a couple of tidy lines rather than six stacked ones. */
   @media (max-width: 640px) {
     .tb-inner { gap: 12px 16px; padding-top: 16px; padding-bottom: 16px; }
-    .tb-chip { height: 42px; padding: 6px 10px; border-radius: 8px; }
-    .tb-chip img { max-width: 112px; }
-    .tb-chip-name { font-size: 0.72rem; }
-    .tb-chip-rank { font-size: 0.64rem; }
+    .tb-mark { height: 30px; max-width: 124px; }
+    .tb-mark-ecom { height: 36px; max-width: 64px; }
+    .tb-mark-nda { height: 24px; max-width: 112px; }
+    .tb-nda { align-items: center; }
+    .tb-nda-rank { font-size: 0.6rem; max-width: 140px; }
     .tb-rating { font-size: 1.3rem; }
     .tb-stars svg { width: 16px; height: 16px; }
     .tb-count { font-size: 0.82rem; }
